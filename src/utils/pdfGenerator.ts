@@ -909,22 +909,49 @@ export function generateEventFlyer(): jsPDF {
 // 4. Kit pédagogique PREMIUM - Interventions en établissements
 export function generateEducationalKit(): jsPDF {
   const pdf = new jsPDF();
-  let yPos = addModernHeader(pdf, 'Kit Pédagogique - Interventions', 'Nos animateurs se déplacent dans votre établissement');
+  let yPos = addModernHeader(pdf, 'Kit Pédagogique', 'Interventions scolaires et animations éducatives');
 
-  // Section mission
+  // Section mission avec design amélioré
   setColor(pdf, colors.creative, 'fill');
-  pdf.rect(20, yPos, 170, 25, 'F');
+  pdf.rect(20, yPos, 170, 35, 'F');
 
   pdf.setFont('helvetica', 'bold');
-  pdf.setFontSize(16);
+  pdf.setFontSize(18);
   setColor(pdf, colors.white, 'text');
-  addWrappedText(pdf, '@ INTERVENTIONS EDUCATIVES', 25, yPos + 6, 160, 6, 'center');
+  pdf.text('NOS INTERVENTIONS EDUCATIVES', 105, yPos + 12, { align: 'center' });
+
+  pdf.setFont('helvetica', 'normal');
+  pdf.setFontSize(12);
+  pdf.text('Découverte des nouvelles technologies', 105, yPos + 20, { align: 'center' });
+  pdf.text('Animations adaptées à tous les niveaux scolaires', 105, yPos + 27, { align: 'center' });
+
+  yPos += 45;
+
+  // Section bénéfices pour l'établissement
+  yPos = addSectionTitle(pdf, '+ BENEFICES POUR VOTRE ETABLISSEMENT', yPos, colors.primary);
+
+  const benefices = [
+    '✓ Sensibilisation concrète aux métiers du numérique',
+    '✓ Découverte pratique de technologies innovantes',
+    '✓ Stimulation de la créativité et de l\'innovation',
+    '✓ Complément idéal aux programmes scolaires',
+    '✓ Intervention clé en main avec matériel fourni',
+    '✓ Animateurs expérimentés et pédagogues'
+  ];
 
   pdf.setFont('helvetica', 'normal');
   pdf.setFontSize(11);
-  addWrappedText(pdf, 'Nos animateurs viennent directement dans votre établissement avec le matériel nécessaire pour sensibiliser vos élèves aux nouvelles technologies', 25, yPos + 15, 160, 4, 'center');
+  setColor(pdf, colors.gray[700], 'text');
+  benefices.forEach(benefice => {
+    pdf.text(benefice, 25, yPos);
+    yPos += 7;
+  });
 
-  yPos += 35;
+  yPos += 10;
+
+  // ===== NOUVELLE PAGE POUR OBJECTIFS =====
+  pdf.addPage();
+  yPos = addModernHeader(pdf, 'Objectifs Pédagogiques', 'Comptences et savoir-faire développés');
 
   // Objectifs détaillés
   yPos = addSectionTitle(pdf, '>> OBJECTIFS PEDAGOGIQUES DETAILLES', yPos, colors.primary);
@@ -971,6 +998,25 @@ export function generateEducationalKit(): jsPDF {
   });
 
   yPos += 10;
+
+  // ===== NOUVELLE PAGE POUR ATELIERS =====
+  pdf.addPage();
+  yPos = addModernHeader(pdf, 'Ateliers Proposés', 'Programme détaillé de nos interventions');
+
+  // Introduction aux ateliers
+  setColor(pdf, colors.creative, 'fill');
+  pdf.rect(20, yPos, 170, 20, 'F');
+
+  pdf.setFont('helvetica', 'bold');
+  pdf.setFontSize(14);
+  setColor(pdf, colors.white, 'text');
+  pdf.text('3 ATELIERS ADAPTES A CHAQUE NIVEAU', 105, yPos + 8, { align: 'center' });
+
+  pdf.setFont('helvetica', 'normal');
+  pdf.setFontSize(10);
+  pdf.text('Du CE2 au Bac+2 - Interventions modulables selon vos besoins', 105, yPos + 15, { align: 'center' });
+
+  yPos += 30;
 
   // Ateliers détaillés
   yPos = addSectionTitle(pdf, '+ ATELIERS PROPOSES', yPos, colors.creative);
@@ -1021,79 +1067,63 @@ export function generateEducationalKit(): jsPDF {
   ];
 
   ateliersDetailles.forEach((atelier, index) => {
-    // Vérifier l'espace nécessaire pour un atelier complet (environ 50mm)
-    yPos = checkPageSpace(pdf, yPos, 50);
+    // Nouvelle page pour chaque atelier (meilleure lisibilité)
+    if (index > 0) {
+      pdf.addPage();
+      yPos = addModernHeader(pdf, `Atelier ${index + 1}`, atelier.titre);
+    }
 
-    // En-tête atelier compact
+    // En-tête atelier amélioré
     setColor(pdf, colors.creative, 'fill');
-    pdf.rect(25, yPos, 160, 12, 'F');
+    pdf.rect(20, yPos, 170, 25, 'F');
 
     pdf.setFont('helvetica', 'bold');
-    pdf.setFontSize(11);
+    pdf.setFontSize(16);
     setColor(pdf, colors.white, 'text');
-    pdf.text(atelier.titre, 30, yPos + 5);
+    pdf.text(atelier.titre, 105, yPos + 10, { align: 'center' });
 
-    pdf.setFontSize(9);
-    pdf.text(`${atelier.duree} • ${atelier.niveau}`, 180, yPos + 5, { align: 'right' });
+    pdf.setFont('helvetica', 'normal');
+    pdf.setFontSize(12);
+    pdf.text(`Durée : ${atelier.duree} | Niveaux : ${atelier.niveau}`, 105, yPos + 18, { align: 'center' });
 
-    yPos += 15;
+    yPos += 35;
 
-    // Programme en 2 colonnes compactes pour optimiser l'espace
-    const col1 = atelier.programme.slice(0, Math.ceil(atelier.programme.length / 2));
-    const col2 = atelier.programme.slice(Math.ceil(atelier.programme.length / 2));
+    // Programme détaillé
+    yPos = addSectionTitle(pdf, 'PROGRAMME DE L\'ATELIER', yPos, colors.primary);
 
-    pdf.setFont('helvetica', 'bold');
-    pdf.setFontSize(9);
-    setColor(pdf, colors.gray[800], 'text');
-    pdf.text('Programme :', 30, yPos);
-    yPos += 4;
+    atelier.programme.forEach((item, itemIndex) => {
+      setColor(pdf, itemIndex % 2 === 0 ? colors.gray[50] : colors.white, 'fill');
+      pdf.rect(25, yPos, 160, 8, 'F');
 
-    let yCol1 = yPos;
-    let yCol2 = yPos;
-
-    col1.forEach(item => {
       pdf.setFont('helvetica', 'normal');
-      pdf.setFontSize(8);
-      setColor(pdf, colors.gray[700], 'text');
-      addWrappedText(pdf, `• ${item}`, 30, yCol1, 75, 3);
-      yCol1 += 3.5;
+      pdf.setFontSize(11);
+      setColor(pdf, colors.gray[800], 'text');
+      pdf.text(`${itemIndex + 1}.`, 30, yPos + 5);
+      addWrappedText(pdf, item, 40, yPos + 5, 140, 5);
+      yPos += 8;
     });
 
-    col2.forEach(item => {
-      pdf.setFont('helvetica', 'normal');
-      pdf.setFontSize(8);
-      setColor(pdf, colors.gray[700], 'text');
-      addWrappedText(pdf, `• ${item}`, 110, yCol2, 75, 3);
-      yCol2 += 3.5;
-    });
+    yPos += 10;
 
-    yPos = Math.max(yCol1, yCol2) + 2;
+    // Matériel et méthode en sections séparées
+    yPos = addSectionTitle(pdf, 'MATERIEL FOURNI', yPos, colors.dynamic);
 
-    // Infos pratiques en 2 lignes compactes
-    pdf.setFont('helvetica', 'bold');
-    pdf.setFontSize(8);
-    setColor(pdf, colors.creative, 'text');
-    pdf.text('Matériel :', 30, yPos);
     pdf.setFont('helvetica', 'normal');
-    pdf.setFontSize(7);
-    setColor(pdf, colors.gray[600], 'text');
-    addWrappedText(pdf, atelier.materiel, 50, yPos, 130, 3);
-    yPos += 6;
+    pdf.setFontSize(11);
+    setColor(pdf, colors.gray[700], 'text');
+    yPos = addWrappedText(pdf, atelier.materiel, 25, yPos, 160, 6) + 10;
 
-    pdf.setFont('helvetica', 'bold');
-    pdf.setFontSize(8);
-    setColor(pdf, colors.creative, 'text');
-    pdf.text('Méthode :', 30, yPos);
+    yPos = addSectionTitle(pdf, 'METHODOLOGIE PEDAGOGIQUE', yPos, colors.vitality);
+
     pdf.setFont('helvetica', 'normal');
-    pdf.setFontSize(7);
-    setColor(pdf, colors.gray[600], 'text');
-    addWrappedText(pdf, atelier.pedagogie, 50, yPos, 130, 3);
-
-    yPos += 8;
+    pdf.setFontSize(11);
+    setColor(pdf, colors.gray[700], 'text');
+    yPos = addWrappedText(pdf, atelier.pedagogie, 25, yPos, 160, 6) + 15;
   });
 
-  // Vérifier l'espace nécessaire pour les informations pratiques (environ 100mm)
-  yPos = checkPageSpace(pdf, yPos, 100);
+  // ===== NOUVELLE PAGE POUR INFORMATIONS PRATIQUES =====
+  pdf.addPage();
+  yPos = addModernHeader(pdf, 'Informations Pratiques', 'Organisation et modalités d\'intervention');
 
   // Informations pratiques complètes
   yPos = addSectionTitle(pdf, '! INFORMATIONS PRATIQUES', yPos, colors.vitality);
@@ -1128,71 +1158,142 @@ export function generateEducationalKit(): jsPDF {
     }
   ];
 
-  // Affichage en 3 colonnes optimisées pour l'espace
-  let xCol = 20;
-  const colWidth = 55;
-
+  // Affichage amélioré des informations pratiques
   infosPratiques.forEach((section, index) => {
-    const currentX = xCol + (index * colWidth);
-    let currentY = yPos;
-
-    pdf.setFont('helvetica', 'bold');
-    pdf.setFontSize(9);
-    setColor(pdf, colors.vitality, 'text');
-    addWrappedText(pdf, section.titre, currentX, currentY, colWidth - 3, 4);
-    currentY += 6;
+    yPos = addSectionTitle(pdf, section.titre, yPos, colors.vitality);
 
     section.details.forEach(detail => {
+      setColor(pdf, colors.gray[50], 'fill');
+      pdf.rect(25, yPos, 160, 8, 'F');
+
       pdf.setFont('helvetica', 'normal');
-      pdf.setFontSize(7);
+      pdf.setFontSize(10);
       setColor(pdf, colors.gray[700], 'text');
-      addWrappedText(pdf, `• ${detail}`, currentX, currentY, colWidth - 3, 3);
-      currentY += 5;
+      pdf.text('✓', 30, yPos + 5);
+      addWrappedText(pdf, detail, 40, yPos + 5, 140, 5);
+      yPos += 8;
     });
+    yPos += 10;
   });
 
-  yPos += 32;
+  // ===== NOUVELLE PAGE POUR TARIFICATION =====
+  pdf.addPage();
+  yPos = addModernHeader(pdf, 'Tarification & Réservation', 'Modalités financières et prise de contact');
 
-  // Tarification
-  yPos = addSectionTitle(pdf, '$ TARIFICATION', yPos, colors.solar);
+  // Tarification détaillée
+  yPos = addSectionTitle(pdf, '$ GRILLE TARIFAIRE INTERVENTIONS', yPos, colors.solar);
 
-  setColor(pdf, colors.solar, 'fill');
-  pdf.rect(25, yPos, 160, 30, 'F');
-
-  pdf.setFont('helvetica', 'bold');
-  pdf.setFontSize(14);
-  setColor(pdf, colors.white, 'text');
-  pdf.text('DEVIS SUR MESURE', 105, yPos + 8, { align: 'center' });
-
-  pdf.setFont('helvetica', 'normal');
-  pdf.setFontSize(10);
-  const tarifsInfo = [
-    'Tarif selon : durée, effectif, matériel transporté',
-    'Déplacements inclus dans un rayon de 50km',
-    'Réductions pour interventions multiples'
+  const tarifsDetailles = [
+    { duree: 'Intervention 1h30', public: 'Primaire (1 classe)', tarif: '120€', inclus: 'Animation + matériel + déplacement 30km' },
+    { duree: 'Intervention 2h00', public: 'Collège/Lycée (1 classe)', tarif: '150€', inclus: 'Animation + matériel + objets à emporter' },
+    { duree: 'Demi-journée', public: 'Plusieurs classes', tarif: '280€', inclus: '2-3 ateliers + matériel complet' },
+    { duree: 'Journée complète', public: 'Etablissement entier', tarif: '450€', inclus: 'Programme sur mesure + expo' }
   ];
 
-  let yTarif = yPos + 16;
-  tarifsInfo.forEach(info => {
-    pdf.text(`• ${info}`, 30, yTarif);
-    yTarif += 3.5;
+  tarifsDetailles.forEach((tarif, index) => {
+    const bgColor = index % 2 === 0 ? colors.gray[50] : colors.white;
+    setColor(pdf, bgColor, 'fill');
+    pdf.rect(25, yPos, 160, 20, 'F');
+
+    pdf.setFont('helvetica', 'bold');
+    pdf.setFontSize(11);
+    setColor(pdf, colors.gray[800], 'text');
+    pdf.text(tarif.duree, 30, yPos + 6);
+
+    pdf.setFont('helvetica', 'bold');
+    pdf.setFontSize(12);
+    setColor(pdf, colors.solar, 'text');
+    pdf.text(tarif.tarif, 180, yPos + 6, { align: 'right' });
+
+    pdf.setFont('helvetica', 'normal');
+    pdf.setFontSize(9);
+    setColor(pdf, colors.gray[600], 'text');
+    pdf.text(tarif.public, 30, yPos + 11);
+    addWrappedText(pdf, `Inclus : ${tarif.inclus}`, 30, yPos + 16, 120, 4);
+
+    yPos += 20;
   });
 
-  yPos += 36;
+  yPos += 15;
 
-  // Contact et réservation
+  // Conditions spéciales
+  yPos = addSectionTitle(pdf, 'CONDITIONS SPECIALES', yPos, colors.creative);
+
+  const conditionsSpeciales = [
+    'Frais de déplacement inclus jusqu\'à 50km du Local 05',
+    'Réduction de 15% pour 3 interventions ou plus',
+    'Tarifs préférentiels pour les établissements partenaires',
+    'Devis gratuit et personnalisé sous 48h',
+    'Possibilité d\'adaptation du programme selon vos besoins'
+  ];
+
+  conditionsSpeciales.forEach(condition => {
+    pdf.setFont('helvetica', 'normal');
+    pdf.setFontSize(10);
+    setColor(pdf, colors.gray[700], 'text');
+    pdf.text('✓', 30, yPos);
+    addWrappedText(pdf, condition, 40, yPos, 145, 5);
+    yPos += 7;
+  });
+
+  yPos += 10;
+
+  // Contact et réservation amélioré
+  yPos = addSectionTitle(pdf, 'RESERVATION & CONTACT', yPos, colors.primary);
+
   setColor(pdf, colors.primary, 'fill');
-  pdf.rect(25, yPos, 160, 25, 'F');
+  pdf.rect(25, yPos, 160, 35, 'F');
 
   pdf.setFont('helvetica', 'bold');
-  pdf.setFontSize(14);
+  pdf.setFontSize(16);
   setColor(pdf, colors.white, 'text');
-  pdf.text('RESERVATION & RENSEIGNEMENTS', 105, yPos + 8, { align: 'center' });
+  pdf.text('PRENEZ CONTACT DÈS MAINTENANT', 105, yPos + 10, { align: 'center' });
 
   pdf.setFont('helvetica', 'normal');
-  pdf.setFontSize(11);
-  pdf.text('contact@lelocal05.fr • 04 XX XX XX XX', 105, yPos + 16, { align: 'center' });
-  pdf.text('Réponse sous 48h • Intervention sur site incluse', 105, yPos + 22, { align: 'center' });
+  pdf.setFontSize(12);
+  pdf.text('📧 contact@lelocal05.fr', 105, yPos + 18, { align: 'center' });
+  pdf.text('📞 04 XX XX XX XX', 105, yPos + 24, { align: 'center' });
+  pdf.text('⏱️ Réponse garantie sous 48h', 105, yPos + 30, { align: 'center' });
+
+  yPos += 45;
+
+  // Processus de réservation
+  yPos = addSectionTitle(pdf, 'PROCESSUS DE RESERVATION', yPos, colors.dynamic);
+
+  const etapesReservation = [
+    '1. Premier contact : Présentation de votre projet et besoins',
+    '2. Devis personnalisé : Proposition adaptée à vos contraintes',
+    '3. Planification : Choix des dates et créneaux',
+    '4. Confirmation : Validation définitive et préparation',
+    '5. Intervention : Animation sur site avec matériel fourni'
+  ];
+
+  etapesReservation.forEach((etape, index) => {
+    setColor(pdf, index % 2 === 0 ? colors.gray[50] : colors.white, 'fill');
+    pdf.rect(25, yPos, 160, 8, 'F');
+
+    pdf.setFont('helvetica', 'bold');
+    pdf.setFontSize(10);
+    setColor(pdf, colors.dynamic, 'text');
+    pdf.text(etape.split(':')[0], 30, yPos + 5);
+
+    pdf.setFont('helvetica', 'normal');
+    pdf.setFontSize(10);
+    setColor(pdf, colors.gray[700], 'text');
+    pdf.text(etape.split(':')[1], 70, yPos + 5);
+
+    yPos += 8;
+  });
+
+  // Message final
+  yPos += 15;
+  setColor(pdf, colors.creative, 'fill');
+  pdf.rect(25, yPos, 160, 15, 'F');
+
+  pdf.setFont('helvetica', 'bold');
+  pdf.setFontSize(12);
+  setColor(pdf, colors.white, 'text');
+  pdf.text('Ensemble, éveillons la curiosité de demain !', 105, yPos + 9, { align: 'center' });
 
   // Footer supprimé pour éviter les superpositions
   // addSafeFooter(pdf);

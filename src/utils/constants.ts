@@ -5,6 +5,7 @@ export const NAV_ITEMS: NavItem[] = [
   { id: 'services', label: 'Services', href: '#services' },
   { id: 'tarifs', label: 'Tarifs', href: '#tarifs' },
   { id: 'realisations', label: 'Réalisations', href: '#realisations' },
+  { id: 'documents', label: 'Documents', href: '#documents' },
   { id: 'contact', label: 'Contact', href: '#contact' },
 ];
 
@@ -141,10 +142,10 @@ export const ACHIEVEMENT_STATS: Stat[] = [
 export const CONTACT_INFO = {
   address: {
     name: 'Le Local 05',
-    street: 'Au cœur du Buëch',
+    street: '7 rue varanfrain',
     city: 'Hautes-Alpes'
   },
-  phone: '04 XX XX XX XX',
+  phone: '07 49 09 72 36',
   email: 'contact@local05.fr',
   hours: {
     weekdays: 'Lun-Ven : 8h-17h',
@@ -169,6 +170,7 @@ export const FOOTER_LINKS = {
   info: [
     { name: 'Tarifs', href: '#tarifs' },
     { name: 'Réalisations', href: '#realisations' },
+    { name: 'Documents', href: '#documents' },
     { name: 'Contact', href: '#contact' },
     { name: 'Devenir membre', href: '#adhesion' }
   ],
