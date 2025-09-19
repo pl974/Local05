@@ -28,7 +28,12 @@ import {
   GraduationCap,
   Music,
   Car,
-  Puzzle
+  Puzzle,
+  FileText,
+  Loader2,
+  Download,
+  Info,
+  ShieldCheck
 } from 'lucide-react';
 
 const icons = {
@@ -61,6 +66,11 @@ const icons = {
   music: Music,
   car: Car,
   'puzzle-piece': Puzzle,
+  'file-text': FileText,
+  'loader-2': Loader2,
+  download: Download,
+  info: Info,
+  'shield-check': ShieldCheck,
 };
 
 interface IconProps {

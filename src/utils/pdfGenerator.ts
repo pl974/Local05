@@ -58,11 +58,6 @@ function checkPageSpace(pdf: jsPDF, currentY: number, requiredHeight: number): n
   return currentY;
 }
 
-// Fonction pour ajouter un footer sécurisé (désactivée)
-function addSafeFooter(pdf: jsPDF) {
-  // Footer supprimé car il se superpose avec les autres éléments
-  // addModernFooter(pdf);
-}
 
 function addWrappedText(pdf: jsPDF, text: string, x: number, y: number, maxWidth: number, lineHeight: number = 6, align: 'left' | 'center' | 'right' = 'left') {
   const lines = pdf.splitTextToSize(text, maxWidth);
@@ -133,38 +128,6 @@ function addModernHeader(pdf: jsPDF, title: string, subtitle?: string) {
   return 80;
 }
 
-function addModernFooter(pdf: jsPDF) {
-  const pageHeight = pdf.internal.pageSize.height;
-  const pageWidth = pdf.internal.pageSize.width;
-
-  // Ligne décorative
-  setColor(pdf, colors.primary, 'fill');
-  pdf.rect(0, pageHeight - 30, pageWidth, 2, 'F');
-
-  // Informations de contact - section gauche
-  pdf.setFont('helvetica', 'bold');
-  pdf.setFontSize(10);
-  setColor(pdf, colors.gray[700], 'text');
-  pdf.text('Le Local 05', 20, pageHeight - 20);
-
-  pdf.setFont('helvetica', 'normal');
-  pdf.setFontSize(9);
-  setColor(pdf, colors.gray[600], 'text');
-  pdf.text('Au cœur du Buëch, Hautes-Alpes', 20, pageHeight - 15);
-  pdf.text('contact@lelocal05.fr • 04 XX XX XX XX', 20, pageHeight - 10);
-
-  // Section droite
-  pdf.setFont('helvetica', 'normal');
-  pdf.setFontSize(8);
-  setColor(pdf, colors.gray[500], 'text');
-  const currentDate = new Date().toLocaleDateString('fr-FR', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric'
-  });
-  pdf.text(`Document généré le ${currentDate}`, pageWidth - 20, pageHeight - 15, { align: 'right' });
-  pdf.text('www.lelocal05.fr', pageWidth - 20, pageHeight - 10, { align: 'right' });
-}
 
 function addSectionTitle(pdf: jsPDF, title: string, y: number, color: number[] = colors.primary) {
   const pageWidth = pdf.internal.pageSize.width;
@@ -248,7 +211,7 @@ Avec 25 membres actifs et plus de 10 événements soutenus depuis notre ouvertur
   ];
 
   let xPos = 25;
-  stats.forEach((stat, index) => {
+  stats.forEach((stat, _index) => {
     setColor(pdf, stat.color, 'fill');
     pdf.rect(xPos, yPos, 35, 20, 'F');
 
@@ -1159,7 +1122,7 @@ export function generateEducationalKit(): jsPDF {
   ];
 
   // Affichage amélioré des informations pratiques
-  infosPratiques.forEach((section, index) => {
+  infosPratiques.forEach((section, _index) => {
     yPos = addSectionTitle(pdf, section.titre, yPos, colors.vitality);
 
     section.details.forEach(detail => {
