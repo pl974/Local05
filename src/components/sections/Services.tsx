@@ -50,20 +50,8 @@ export const Services: React.FC = () => {
                   scale: isIntersecting ? 1 : 0.95
                 }}
                 transition={{ duration: 0.6, delay: index * 0.1 }}
-                className={`card card-hover relative group ${
-                  service.featured ? 'ring-2 ring-primary-200' : ''
-                }`}
+                className="card card-hover relative group"
               >
-                {/* Featured Badge */}
-                {service.featured && (
-                  <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
-                    <span className="inline-flex items-center gap-1 px-3 py-1 bg-primary-600 text-white text-sm font-medium rounded-full">
-                      <Icon name="star" size={14} />
-                      Populaire
-                    </span>
-                  </div>
-                )}
-
                 <div className="p-8">
                   {/* Icon */}
                   <div className="mb-6">
