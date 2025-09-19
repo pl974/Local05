@@ -58,10 +58,10 @@ function checkPageSpace(pdf: jsPDF, currentY: number, requiredHeight: number): n
   return currentY;
 }
 
-// Fonction pour ajouter un footer sécurisé
+// Fonction pour ajouter un footer sécurisé (désactivée)
 function addSafeFooter(pdf: jsPDF) {
-  // S'assurer qu'on est en bas de page pour le footer
-  addModernFooter(pdf);
+  // Footer supprimé car il se superpose avec les autres éléments
+  // addModernFooter(pdf);
 }
 
 function addWrappedText(pdf: jsPDF, text: string, x: number, y: number, maxWidth: number, lineHeight: number = 6, align: 'left' | 'center' | 'right' = 'left') {
@@ -424,7 +424,8 @@ Avec 25 membres actifs et plus de 10 événements soutenus depuis notre ouvertur
   pdf.setFontSize(10);
   pdf.text('Contactez-nous pour une visite gratuite et découvrez votre futur espace de travail.', 105, yPos + 15, { align: 'center' });
 
-  addSafeFooter(pdf);
+  // Footer supprimé pour éviter les superpositions
+  // addSafeFooter(pdf);
   return pdf;
 }
 
@@ -453,19 +454,44 @@ export function generatePricingSheet(): jsPDF {
   // 1. COWORKING - Section premium
   yPos = addSectionTitle(pdf, '>> COWORKING - ESPACE DE TRAVAIL MODERNE', yPos, colors.primary);
 
-  // Description du service
+  // Description détaillée du service
+  pdf.setFont('helvetica', 'normal');
+  pdf.setFontSize(11);
+  setColor(pdf, colors.gray[700], 'text');
+  const coworkingDesc = 'Notre espace coworking offre un environnement de travail professionnel et convivial. Conçu pour les télétravailleurs, entrepreneurs et étudiants, il combine productivité et bien-être.';
+  yPos = addWrappedText(pdf, coworkingDesc, 25, yPos, 160, 6) + 10;
+
+  // Caractéristiques détaillées
+  yPos = addSectionTitle(pdf, 'CARACTERISTIQUES DE L\'ESPACE', yPos, colors.primary);
+
+  const caracteristiques = [
+    '• 8 postes de travail ergonomiques avec éclairage LED',
+    '• Connexion fibre très haut débit (1 Gbit/s)',
+    '• Écrans externes 24" disponibles sur demande',
+    '• Espace détente avec café et thé à volonté',
+    '• Rangements personnels sécurisés pour abonnements',
+    '• Salle de réunion modulable (réservation)',
+    '• Imprimante/scanner en libre accès',
+    '• Climatisation et chauffage automatiques'
+  ];
+
   pdf.setFont('helvetica', 'normal');
   pdf.setFontSize(10);
   setColor(pdf, colors.gray[700], 'text');
-  const coworkingDesc = 'Espace de 8 places avec connexion fibre, écrans disponibles, café/thé gratuits, rangement personnel pour membres permanents.';
-  yPos = addWrappedText(pdf, coworkingDesc, 25, yPos, 160, 5) + 8;
+  caracteristiques.forEach(item => {
+    pdf.text(item, 25, yPos);
+    yPos += 6;
+  });
+  yPos += 10;
 
   // Tableau tarifaire coworking
   const coworkingTarifs = [
-    { service: 'Demi-journée (4h)', price: '8€', detail: 'Idéal pour les rendez-vous clients' },
-    { service: 'Journée complète (8h)', price: '12€', detail: 'Télétravail optimal' },
-    { service: 'Abonnement mensuel', price: '120€', detail: 'Accès illimité + rangement' },
-    { service: 'Accès membre permanent', price: 'Inclus', detail: 'Clé d\'accès 24h/7j' }
+    { service: 'Demi-journée (4h)', price: '8€', detail: 'Idéal pour rendez-vous clients, réunions ponctuelles' },
+    { service: 'Journée complète (8h)', price: '12€', detail: 'Télétravail optimal, projets concentrés' },
+    { service: 'Abonnement mensuel', price: '120€', detail: 'Accès illimité + rangement personnel sécurisé' },
+    { service: 'Accès membre permanent', price: 'Inclus', detail: 'Clé d\'accès 24h/7j + réservation prioritaire' },
+    { service: 'Domiciliation postale', price: '25€/mois', detail: 'Adresse professionnelle + réexpédition courrier' },
+    { service: 'Salle de réunion', price: '15€/h', detail: 'Jusqu\'\u00e0 6 personnes, écran et vidéoprojecteur' }
   ];
 
   coworkingTarifs.forEach((tarif, index) => {
@@ -495,6 +521,10 @@ export function generatePricingSheet(): jsPDF {
   });
 
   yPos += 15;
+
+  // ===== NOUVELLE PAGE POUR FABLAB =====
+  pdf.addPage();
+  yPos = addModernHeader(pdf, 'Grille Tarifaire - FabLab', 'Fabrication numérique et technologies avancées');
 
   // 2. FABLAB - Section détaillée
   yPos = addSectionTitle(pdf, '+ FABLAB - FABRICATION NUMERIQUE', yPos, colors.creative);
@@ -544,14 +574,14 @@ export function generatePricingSheet(): jsPDF {
     yPos += 15;
   });
 
-  yPos += 10;
+  yPos += 15;
+
+  // ===== NOUVELLE PAGE POUR GRAVURE LASER =====
+  pdf.addPage();
+  yPos = addModernHeader(pdf, 'Grille Tarifaire - Gravure Laser', 'Découpe et gravure de précision');
 
   // Sous-section Gravure Laser
-  pdf.setFont('helvetica', 'bold');
-  pdf.setFontSize(12);
-  setColor(pdf, colors.creative, 'text');
-  pdf.text('Gravure & Découpe Laser', 25, yPos);
-  yPos += 8;
+  yPos = addSectionTitle(pdf, 'GRAVURE & DECOUPE LASER', yPos, colors.creative);
 
   const laserTarifs = [
     { service: 'Gravure laser X-Tool D1 Pro', specs: '20W - Surface 40×40cm', price: '7€/h', material: 'Matériau inclus' },
@@ -582,8 +612,9 @@ export function generatePricingSheet(): jsPDF {
     yPos += 12;
   });
 
-  // Vérifier l'espace nécessaire pour la section sérigraphie (environ 80mm)
-  yPos = checkPageSpace(pdf, yPos, 80);
+  // ===== NOUVELLE PAGE POUR SÉRIGRAPHIE =====
+  pdf.addPage();
+  yPos = addModernHeader(pdf, 'Grille Tarifaire - Sérigraphie', 'Impression textile en série');
 
   // 3. SÉRIGRAPHIE - Section complète
   yPos = addSectionTitle(pdf, '* SERIGRAPHIE - IMPRESSION TEXTILE', yPos, colors.dynamic);
@@ -635,6 +666,10 @@ export function generatePricingSheet(): jsPDF {
 
   yPos += 15;
 
+  // ===== NOUVELLE PAGE POUR IMPRESSION PROFESSIONNELLE =====
+  pdf.addPage();
+  yPos = addModernHeader(pdf, 'Grille Tarifaire - Impression', 'Services d\'impression haute qualité');
+
   // 4. IMPRESSION PROFESSIONNELLE
   yPos = addSectionTitle(pdf, '# IMPRESSION PROFESSIONNELLE', yPos, colors.vitality);
 
@@ -685,6 +720,10 @@ export function generatePricingSheet(): jsPDF {
 
   yPos += 20;
 
+  // ===== NOUVELLE PAGE POUR CONDITIONS =====
+  pdf.addPage();
+  yPos = addModernHeader(pdf, 'Conditions & Avantages', 'Modalités et bénéfices de l\'adhésion');
+
   // Section Conditions et avantages
   yPos = addSectionTitle(pdf, '& CONDITIONS & AVANTAGES', yPos, colors.solar);
 
@@ -720,7 +759,8 @@ export function generatePricingSheet(): jsPDF {
   pdf.setFontSize(10);
   pdf.text('Contactez-nous pour des projets spéciaux ou des volumes importants', 105, yPos + 15, { align: 'center' });
 
-  addSafeFooter(pdf);
+  // Footer supprimé pour éviter les superpositions
+  // addSafeFooter(pdf);
   return pdf;
 }
 
@@ -1154,7 +1194,8 @@ export function generateEducationalKit(): jsPDF {
   pdf.text('contact@lelocal05.fr • 04 XX XX XX XX', 105, yPos + 16, { align: 'center' });
   pdf.text('Réponse sous 48h • Intervention sur site incluse', 105, yPos + 22, { align: 'center' });
 
-  addSafeFooter(pdf);
+  // Footer supprimé pour éviter les superpositions
+  // addSafeFooter(pdf);
   return pdf;
 }
 
@@ -1459,7 +1500,8 @@ export function generateFabLabGuide(): jsPDF {
   pdf.text('En cas de problème : demander immédiatement de l\'aide', 105, yPos + 16, { align: 'center' });
   pdf.text('Contact : contact@lelocal05.fr • 04 XX XX XX XX', 105, yPos + 22, { align: 'center' });
 
-  addSafeFooter(pdf);
+  // Footer supprimé pour éviter les superpositions
+  // addSafeFooter(pdf);
   return pdf;
 }
 
