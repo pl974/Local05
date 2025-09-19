@@ -135,7 +135,7 @@ export const Hero: React.FC = () => {
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: isIntersecting ? 1 : 0, y: isIntersecting ? 0 : 30 }}
             transition={{ duration: 0.8, delay: 0.8 }}
-            className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-2xl mx-auto"
+            className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-2xl mx-auto mb-20"
           >
             {HERO_STATS.map((stat, index) => (
               <motion.div
@@ -166,14 +166,13 @@ export const Hero: React.FC = () => {
           transition={{ delay: 1.5, duration: 0.8 }}
           className="absolute bottom-8 left-1/2 transform -translate-x-1/2 text-center"
         >
-          <div className="text-sm text-gray-500 mb-2">Découvrir</div>
           <motion.div
             animate={{ y: [0, 10, 0] }}
             transition={{ duration: 2, repeat: Infinity }}
             className="cursor-pointer"
             onClick={() => document.getElementById('services')?.scrollIntoView({ behavior: 'smooth' })}
           >
-            <Icon name="chevron-down" size={24} className="text-primary-600" />
+            <Icon name="chevron-down" size={32} className="text-primary-600 font-bold" />
           </motion.div>
         </motion.div>
       </div>
